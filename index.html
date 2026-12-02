@@ -453,6 +453,26 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
 .board { list-style: none; margin: 8px 0; padding: 0; } .board li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; font-weight: 700; } .board li:nth-child(odd) { background: var(--soft); } .board li.me { outline: 2px solid var(--ink); } .board b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .boardctl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
 @media (max-width: 800px) { .cmphead { grid-template-columns: 1fr; } }
+
+/* account in the menu + profile cards */
+.acctbtn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px 5px 5px; font-weight: 800; box-shadow: 0 2px 8px rgba(0,0,0,.08); max-width: 180px; min-height: 40px; }
+.acctbtn .acin { padding-left: 8px; white-space: nowrap; } .acctbtn .acname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acctpop { right: 70px; width: min(340px, calc(100vw - 24px)); }
+.avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 900; font-size: .95rem; flex: none; }
+.avatar.big { width: 52px; height: 52px; font-size: 1.5rem; }
+.accthi { display: flex; gap: 12px; align-items: center; }
+.acfoot { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; } .link.danger { color: var(--red); }
+.cmphead { grid-template-columns: 1fr; }
+.who { border: 0; background: none; color: inherit; font: inherit; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; padding: 0; cursor: pointer; text-align: left; } .who:hover { text-decoration: underline; }
+.board .avatar { width: 24px; height: 24px; font-size: .8rem; }
+.needsign { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.profpop { display: flex; flex-direction: column; gap: 12px; text-align: left; max-width: 640px; }
+.profhead { display: flex; gap: 14px; align-items: center; } .profhead h2 { margin: 0; }
+.profgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.pcard { background: var(--soft); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px; } .pcard > span { font-weight: 800; color: var(--muted); font-size: .85rem; } .pcard > b { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.pscr { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .pscr .scr { font-size: .95rem; text-align: left; } #profCube { align-self: center; }
+.pill { background: var(--soft); border-radius: 999px; padding: 8px 14px; font-weight: 800; }
+@media (max-width: 760px) { .acctbtn .acname { display: none; } .acctbtn { padding: 5px; } .acctbtn .acin { padding: 0 8px; font-size: .9rem; } .acctpop { right: 12px; } }
 </style>
 </head>
 <body>
@@ -467,6 +487,8 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
     <button data-go="compete">🏆 <span data-t="navCompete">Compete</span></button>
   </div>
   <span class="spacer"></span>
+  <button class="acctbtn" id="acctBtn" aria-label="Account"></button>
+  <div class="setpop acctpop hidden" id="acctPop"><div class="acct" id="acctBox"></div></div>
   <button class="iconbtn" id="setBtn" aria-label="Settings">⚙️</button>
   <div class="setpop hidden" id="setPop">
     <div class="setsec" data-t="secLook"></div>
@@ -482,7 +504,6 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
     <div class="setrow"><span data-t="setVoiceWho"></span><div style="display:flex;gap:6px;align-items:center;min-width:0"><select id="voiceSel" class="vsel"></select><button class="btn ghost small" id="voiceTest">▶</button></div></div>
     <div class="setsec" data-t="secData"></div>
     <div class="setrow"><span data-t="setBackup"></span><div style="display:flex;gap:6px"><button class="btn ghost small" id="backupBtn">💾 <span data-t="backup"></span></button><button class="btn ghost small" id="restoreBtn">📂 <span data-t="restore"></span></button></div></div>
-    <div class="setrow"><span data-t="setAccount"></span><button class="btn ghost small" id="acctSetBtn"></button></div>
     <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
   </div>
 </div>
@@ -684,7 +705,6 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
 <section class="screen hidden" id="compete">
   <div class="cmphead">
     <div><h2 data-t="cmpTitle"></h2><div class="muted" style="font-weight:700" data-t="cmpLead"></div></div>
-    <div class="panel acct" id="acctBox"></div>
   </div>
   <div class="modeseg cmptabs" id="cmpTabs"></div>
   <div class="cpane" data-cpane="round"><div class="cmpround2"><div id="roundBox"></div><div class="cchost" id="ccComp"></div></div></div>
@@ -2394,6 +2414,25 @@ Object.assign(TXT.en, {
   acArtifact: "Google sign-in can't run inside this preview link. Use the web version of EZ Cube.",
   acDomain: "This website isn't allowed to sign in yet. (App owner: add it in Firebase → Authentication → Settings → Authorized domains.)",
   acFail: "Sign-in didn't work. Try again.",
+  acMenuIn: "Sign in",
+  acProfile: "My profile",
+  acDelete: "Delete my online account",
+  acDelete2: "Tap again to delete (times on this device stay)",
+  acDeleted: "Your online profile and saved progress are deleted.",
+  acOnline: "Open the online version",
+  close: "Close",
+  profLoading: "Loading…",
+  profMissing: "Couldn't find this cuber.",
+  profSince: "cubing since {d}",
+  profSolves: "{n} solves",
+  profAvg: "Best average of 5",
+  profCode: "Friend code",
+  profScr: "Scramble of that solve",
+  profRecent: "Recent rounds",
+  profNone: "No competition rounds yet.",
+  profRace: "Race these scrambles",
+  profAdd: "Add friend",
+  profIsFriend: "Friend",
   acPopup: "Your browser blocked the Google sign-in window. Allow pop-ups for this site (icon at the right of the address bar), then press the button again.",
   acLoadFail: "Couldn't reach Google right now. Check your internet and reload the page.",
   acOwner: "For the app owner: paste your Firebase web config here",
@@ -2501,6 +2540,25 @@ Object.assign(TXT.zh, {
   acArtifact: "这个预览链接里不能用 Google 登录。请用网页版的轻松魔方。",
   acDomain: "这个网站还不能登录。（应用主人：在 Firebase → Authentication → Settings → Authorized domains 里加上它。）",
   acFail: "登录没成功，再试一次。",
+  acMenuIn: "登录",
+  acProfile: "我的资料",
+  acDelete: "删除我的在线账号",
+  acDelete2: "再按一次就删除（这台设备上的成绩会留下）",
+  acDeleted: "你的在线资料和保存的进度已经删除。",
+  acOnline: "打开网页版",
+  close: "关闭",
+  profLoading: "加载中…",
+  profMissing: "找不到这位魔友。",
+  profSince: "{d} 开始玩魔方",
+  profSolves: "还原了 {n} 次",
+  profAvg: "最佳 5 次平均",
+  profCode: "好友代码",
+  profScr: "那一次的打乱",
+  profRecent: "最近的比赛",
+  profNone: "还没有比赛。",
+  profRace: "用这些打乱比赛",
+  profAdd: "加好友",
+  profIsFriend: "已是好友",
   acPopup: "浏览器挡住了 Google 登录窗口。请允许这个网站弹出窗口（地址栏右边的图标），然后再按一次按钮。",
   acLoadFail: "现在连不上 Google。检查一下网络，然后重新打开页面。",
   acOwner: "给应用主人：把你的 Firebase 网页配置贴在这里",
@@ -3422,7 +3480,7 @@ const LESSONS = [
     applySettings();
     if (App.onLang) App.onLang();
   }
-  $("setBtn").onclick = (e) => { e.stopPropagation(); $("setPop").classList.toggle("hidden"); };
+  $("setBtn").onclick = (e) => { e.stopPropagation(); $("setPop").classList.toggle("hidden"); const ap = $("acctPop"); if (ap) ap.classList.add("hidden"); };
   document.addEventListener("click", (e) => { if (!$("setPop").contains(e.target) && e.target !== $("setBtn")) $("setPop").classList.add("hidden"); });
   document.querySelectorAll("#setPop [data-set]").forEach((b) => (b.onclick = () => { S[b.dataset.set] = !S[b.dataset.set]; saveS(); applySettings(); if (b.dataset.set === "voice") { if (!S.voice) Voice.stop(); Voice.paint(); } }));
 
@@ -5405,7 +5463,6 @@ const LESSONS = [
       $("cmpTabs").innerHTML = Object.entries(t("cmpTabs")).map(([k, v]) => `<button data-ctab="${k}" class="${k === this.tab ? "on" : ""}">${esc(v)}</button>`).join("");
       $("cmpTabs").querySelectorAll("[data-ctab]").forEach((b) => (b.onclick = () => { this.tab = b.dataset.ctab; this.open(); }));
       document.querySelectorAll("#compete [data-cpane]").forEach((p) => p.classList.toggle("hidden", p.dataset.cpane !== this.tab));
-      Cloud.paint();
       if (this.r && this.judge && !this.noCam && !CamCheck.stream && ["scramble", "judge"].includes(this.phase) && this.tab === "round") CamCheck.open("ccComp");
       if (this.tab === "round") this.render(); else if (this.tab === "chal") Chal.render(); else if (this.tab === "board") Board.render(); else Friends.render();
     },
@@ -5618,9 +5675,11 @@ const LESSONS = [
         if (!this.user) return;
         const ok = Timer.list.filter((x) => !x.dnf), b = ok.reduce((m, x) => (effT(x) < (m ? effT(m) : Infinity) ? x : m), null);
         const rounds = Comp.list().filter((x) => x.fmt === "ao5" && x.res), a = rounds.reduce((m, x) => (!m || x.res < m.res || (x.res === m.res && x.ver) ? x : m), null);
-        const d = { nick: this.prof.nick, code: this.prof.code, solves: Timer.list.length, at: Date.now() };
-        if (b && effT(b) >= 1000) { d.best = effT(b); d.bestVer = !!b.ver; }
-        if (a) { d.avg = a.res; d.avgVer = !!a.ver; }
+        const all = Comp.list(), first = Math.min(...Timer.list.map((x) => x.at || Date.now()), Date.now());
+        const d = { nick: this.prof.nick, code: this.prof.code, solves: Timer.list.length, at: Date.now(), since: Math.min(this.prof.since || first, first),
+          recent: all.slice(-5).reverse().map((x) => ({ f: x.fmt, r: x.res || -1, v: !!x.ver, c: x.code, at: x.at })) };
+        if (b && effT(b) >= 1000) { d.best = effT(b); d.bestVer = !!b.ver; d.bestScr = String(b.scr || "").slice(0, 160); d.bestAt = b.at || Date.now(); }
+        if (a) { d.avg = a.res; d.avgVer = !!a.ver; d.avgTimes = a.times.map((x) => (x.dnf ? -1 : effT(x))); d.avgCode = a.code; d.avgAt = a.at; }
         try { await this.api.set("profiles/" + this.user.uid, d, true); Object.assign(this.prof, d); } catch (e) {}
       }, now ? 0 : 1500);
     },
@@ -5633,23 +5692,70 @@ const LESSONS = [
       this.prof.nick = v; try { await this.api.set("profiles/" + this.user.uid, { nick: v }, true); toast("✓"); } catch (e) {} this.paint();
     },
     paint() {
+      const btn = $("acctBtn");
+      if (btn) btn.innerHTML = this.user && this.prof ? `${avatar(this.user.uid, this.prof.nick)}<span class="acname">${esc(this.prof.nick)}</span>` : `<span class="acin">${this.busy ? "…" : "👤 " + esc(t("acMenuIn"))}</span>`;
       const box = $("acctBox"); if (!box) return;
-      const b = $("acctSetBtn"); if (b) b.textContent = this.user && this.prof ? "👤 " + this.prof.nick : t("setAccountBtn");
       if (!this.api) {
-        box.innerHTML = `<div class="acctmsg">🔒 ${esc(t(this.why || "acNoSetup"))}</div>` + (this.why === "acNoSetup" && HOSTED ? `<details class="owner"><summary>${esc(t("acOwner"))}</summary><textarea id="fbPaste" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}'></textarea><button class="btn ghost small" id="fbSave">${esc(t("acOwnerSave"))}</button></details>` : "");
+        box.innerHTML = `<div class="acctmsg">🔒 ${esc(t(this.why || "acNoSetup"))}</div>` + (!/github\.io$/.test(location.hostname) ? `<a class="btn go small" href="${ONLINE_URL}" target="_blank" rel="noopener">🌐 ${esc(t("acOnline"))}</a>` : "") + (this.why === "acNoSetup" && HOSTED ? `<details class="owner"><summary>${esc(t("acOwner"))}</summary><textarea id="fbPaste" rows="4" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}'></textarea><button class="btn ghost small" id="fbSave">${esc(t("acOwnerSave"))}</button></details>` : "");
         const s = $("fbSave"); if (s) s.onclick = () => { const c = parseCfg($("fbPaste").value); if (!c) return toast(t("acOwnerBad")); put("cubeteacher~fbcfg", c); location.reload(); };
         return;
       }
       if (!this.user) {
-        box.innerHTML = `<button class="gbtn" id="gIn" ${this.busy ? "disabled" : ""}><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>${esc(this.busy ? "…" : t("acSignIn"))}</button><div class="acctmsg">${esc(t("acWhy"))}<br><small>🔐 ${esc(t("acPassNote"))}</small></div>`;
+        box.innerHTML = `<div class="acctmsg" style="color:var(--ink);font-size:1rem">${esc(t("acWhy"))}</div>${GBTN(this.busy)}<div class="acctmsg"><small>🔐 ${esc(t("acPassNote"))}</small></div>`;
         $("gIn").onclick = () => this.signIn(); return;
       }
       const p = this.prof || { nick: "…" };
-      box.innerHTML = `<div class="accthi"><b>${esc(fmt(t("acHello"), { n: p.nick }))}</b><span class="syncst" id="syncSt">${esc(Sync.label())}</span></div>
-        <div class="nickrow"><label>${esc(t("acNick"))}</label><input id="nickIn" maxlength="16" value="${esc(p.nick)}" placeholder="${esc(t("acNickPh"))}"><button class="btn ghost small" id="nickSave">${esc(t("acNickSave"))}</button><button class="link" id="gOut">${esc(t("acSignOut"))}</button></div>`;
-      $("nickSave").onclick = () => this.saveNick($("nickIn").value); $("gOut").onclick = () => this.signOut();
+      box.innerHTML = `<div class="accthi">${avatar(this.user.uid, p.nick, true)}<div><b>${esc(fmt(t("acHello"), { n: p.nick }))}</b><div class="syncst" id="syncSt">${esc(Sync.label())}</div></div></div>
+        <button class="btn go small" id="myProf">🪪 ${esc(t("acProfile"))}</button>
+        <div class="nickrow"><label>${esc(t("acNick"))}</label><input id="nickIn" maxlength="16" value="${esc(p.nick)}" placeholder="${esc(t("acNickPh"))}"><button class="btn ghost small" id="nickSave">${esc(t("acNickSave"))}</button></div>
+        <div class="acfoot"><button class="link" id="gOut">${esc(t("acSignOut"))}</button><button class="link danger" id="gDel">${esc(this.delArm ? t("acDelete2") : t("acDelete"))}</button></div>`;
+      $("nickSave").onclick = () => this.saveNick($("nickIn").value); $("gOut").onclick = () => { closeAcct(); this.signOut(); };
+      $("myProf").onclick = () => { closeAcct(); Prof.open(this.user.uid); };
+      $("gDel").onclick = (e) => { e.stopPropagation(); if (!this.delArm) { this.delArm = true; this.paint(); setTimeout(() => { this.delArm = false; this.paint(); }, 6000); } else this.deleteAll(); };
+    },
+    // removes everything this person put online (their device keeps its own copy)
+    async deleteAll() {
+      if (!this.user) return; const u = this.user.uid, code = this.prof && this.prof.code;
+      try { await this.api.del("saves/" + u); await this.api.del("profiles/" + u); if (code) await this.api.del("codes/" + code); } catch (e) {}
+      this.delArm = false; closeAcct(); toast(t("acDeleted")); await this.api.signOut();
     }
   };
+  const ONLINE_URL = "https://osoonher.github.io/ez-cube/";
+  const GBTN = (busy, id) => `<button class="gbtn" id="${id || "gIn"}" ${busy ? "disabled" : ""}><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>${esc(busy ? "…" : t("acSignIn"))}</button>`;
+  const AVC = ["#ff7a1a", "#17a864", "#2f6fe0", "#e23b3b", "#7c4dff", "#d4a017"];
+  function avatar(uid, nick, big) { let h = 0; for (const ch of String(uid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `<span class="avatar${big ? " big" : ""}" style="background:${AVC[h % AVC.length]}">${esc((String(nick || "?").trim()[0] || "?").toUpperCase())}</span>`; }
+  function closeAcct() { const p = $("acctPop"); if (p) p.classList.add("hidden"); }
+  function openAcct() { $("setPop").classList.add("hidden"); const p = $("acctPop"); p.classList.remove("hidden"); Cloud.paint(); }
+
+  // ---- Profile card: anyone signed in can look at a cuber's stats ----
+  const Prof = {
+    async open(uid) {
+      if (!Cloud.api || !Cloud.user) return openAcct();
+      popup(`<div class="profpop"><p class="muted" style="font-weight:800">${esc(t("profLoading"))}</p></div>`);
+      let p = null; try { p = await Cloud.api.get("profiles/" + uid); } catch (e) {}
+      if (!p) { popup(`<div class="profpop"><p style="font-weight:800">${esc(t("profMissing"))}</p><div class="pbtns"><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`); $("pClose").onclick = closePop; return; }
+      const me = uid === Cloud.user.uid, fr = store(FRKEY, []).some((f) => f.uid === uid);
+      const tm = (v, ver) => (typeof v === "number" ? Timer.fmtT(v) + (ver ? " ✅" : "") : "–");
+      const at = (v) => (v ? new Date(v).toLocaleDateString() : "");
+      const avgT = Array.isArray(p.avgTimes) ? p.avgTimes : [], s = avgT.map((x) => (x < 0 ? Infinity : x)), lo = s.indexOf(Math.min(...s)), hi = s.lastIndexOf(Math.max(...s));
+      const avgTxt = avgT.map((x, k) => { const v = x < 0 ? "DNF" : Timer.fmtT(x); return avgT.length === 5 && (k === lo || k === hi) ? "(" + v + ")" : v; }).join("  ");
+      const recent = Array.isArray(p.recent) ? p.recent : [];
+      popup(`<div class="profpop">
+        <div class="profhead">${avatar(uid, p.nick, true)}<div><h2>${esc(p.nick || "?")}${me ? ` <small class="muted">(${esc(t("chalYou"))})</small>` : ""}</h2><div class="muted" style="font-weight:700">${p.code ? esc(t("profCode")) + " <b>" + esc(p.code) + "</b> · " : ""}${p.since ? esc(fmt(t("profSince"), { d: at(p.since) })) + " · " : ""}${esc(fmt(t("profSolves"), { n: p.solves || 0 }))}</div></div></div>
+        <div class="profgrid">
+          <div class="pcard"><span>🥇 ${esc(t("bestSingle"))}</span><b>${tm(p.best, p.bestVer)}</b>${p.bestAt ? `<div class="muted">${at(p.bestAt)}</div>` : ""}${p.bestScr ? `<div class="pscr"><span class="muted">${esc(t("profScr"))}</span><div class="scr">${esc(p.bestScr)}</div><div id="profCube"></div></div>` : ""}</div>
+          <div class="pcard"><span>🏁 ${esc(t("profAvg"))}</span><b>${tm(p.avg, p.avgVer)}</b>${p.avgAt ? `<div class="muted">${at(p.avgAt)}</div>` : ""}${avgTxt ? `<div class="scr" style="font-size:1rem">${esc(avgTxt)}</div>` : ""}${p.avgCode && !me ? `<button class="btn ghost small" id="pRace">⚔️ ${esc(t("profRace"))}</button>` : p.avgCode ? `<div class="muted">${esc(fmt(t("roundCode"), { c: p.avgCode }))}</div>` : ""}</div>
+        </div>
+        <h3 style="margin:6px 0">${esc(t("profRecent"))}</h3>${recent.length ? `<div class="sollist">${recent.map((x) => `<div><span>${at(x.at)} · ${esc((t("fmtShort") || {})[x.f] || "")} <b>${x.r > 0 ? Timer.fmtT(x.r) : "DNF"}</b> ${x.v ? "✅" : ""}</span><span class="muted">${esc(x.c || "")}</span></div>`).join("")}</div>` : `<p class="muted" style="font-weight:700">${esc(t("profNone"))}</p>`}
+        <div class="pbtns">${!me ? (fr ? `<span class="pill">✓ ${esc(t("profIsFriend"))}</span>` : `<button class="btn go" id="pAdd">➕ ${esc(t("profAdd"))}</button>`) + `<button class="btn ghost" id="pChal">⚔️ ${esc(t("frChal"))}</button>` : ""}<button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+      if (p.bestScr && $("profCube")) { const cb = new Cube3D($("profCube"), 120); cb.setState(C.applyAll(C.solved(), p.bestScr.split(/\s+/).filter(Boolean))); }
+      $("pClose").onclick = closePop;
+      if ($("pAdd")) $("pAdd").onclick = async () => { await Friends.add(p.code); Prof.open(uid); };
+      if ($("pChal")) $("pChal").onclick = () => { closePop(); Chal.create({ uid, nick: p.nick }); };
+      if ($("pRace")) $("pRace").onclick = () => { closePop(); Chal.join(p.avgCode); };
+    }
+  };
+  const closePop = () => $("ov").classList.remove("show");
 
   // ---- Keeps everything in localStorage the same on every device you sign in on ----
   const rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
@@ -5742,14 +5848,15 @@ const LESSONS = [
       if (!Cloud.user) { el.innerHTML = `<p class="muted" style="font-weight:700">${esc(t("chalOffline"))}</p>`; return; }
       el.textContent = "…";
       let rows = []; try { rows = await Cloud.api.list("challenges/" + code + "/results", { order: "res", limit: 50 }); } catch (e) {}
-      el.innerHTML = rows.length ? `<ol class="board">${rows.map((x) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><span>${esc(x.nick || "?")}${x.id === Cloud.user.uid ? " (" + esc(t("chalYou")) + ")" : ""}</span><b>${x.res >= 9e9 ? "DNF" : Timer.fmtT(x.res)} ${x.ver ? "✅" : ""}</b></li>`).join("")}</ol>${rows.length < 2 ? `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>` : ""}` : `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>`;
+      el.innerHTML = rows.length ? `<ol class="board">${rows.map((x) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><button class="who" data-prof="${esc(x.id)}">${avatar(x.id, x.nick)} ${esc(x.nick || "?")}${x.id === Cloud.user.uid ? " (" + esc(t("chalYou")) + ")" : ""}</button><b>${x.res >= 9e9 ? "DNF" : Timer.fmtT(x.res)} ${x.ver ? "✅" : ""}</b></li>`).join("")}</ol>${rows.length < 2 ? `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>` : ""}` : `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>`;
+      el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
     }
   };
 
   // ---- Leaderboard ----
   const Board = {
     kind: "avg", who: "all", ver: false,
-    needSign(box) { box.innerHTML = `<div class="panel"><p style="font-weight:800">🔒 ${esc(t("boardNeed"))}</p></div>`; },
+    needSign(box) { box.innerHTML = `<div class="panel needsign"><p style="font-weight:800">🔒 ${esc(t("boardNeed"))}</p>${Cloud.api ? GBTN(Cloud.busy, "gIn2") : `<button class="btn ghost" id="gIn2">👤 ${esc(t("acMenuIn"))}</button>`}</div>`; $("gIn2").onclick = () => (Cloud.api ? Cloud.signIn() : openAcct()); },
     async render() {
       const box = $("boardBox"); if (!box) return; if (!Cloud.user) return this.needSign(box);
       const seg = (name, cur, opts) => `<div class="modeseg">${opts.map(([k, v]) => `<button data-${name}="${k}" class="${k === cur ? "on" : ""}">${esc(v)}</button>`).join("")}</div>`;
@@ -5761,7 +5868,8 @@ const LESSONS = [
       const fr = new Set(store(FRKEY, []).map((f) => f.uid).concat([Cloud.user.uid]));
       rows = rows.filter((x) => typeof x[this.kind] === "number" && (this.who === "all" || fr.has(x.id)) && (!this.ver || x[this.kind === "avg" ? "avgVer" : "bestVer"]));
       const el = $("boardList"); if (!el) return;
-      el.innerHTML = rows.length ? `<ol class="board">${rows.slice(0, 50).map((x, k) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><span>${["🥇", "🥈", "🥉"][k] || k + 1 + "."} ${esc(x.nick || "?")}</span><b>${Timer.fmtT(x[this.kind])} ${x[this.kind === "avg" ? "avgVer" : "bestVer"] ? "✅" : ""}</b></li>`).join("")}</ol>` : `<p class="muted" style="font-weight:700">${esc(t("boardEmpty"))}</p>`;
+      el.innerHTML = rows.length ? `<ol class="board">${rows.slice(0, 50).map((x, k) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><button class="who" data-prof="${esc(x.id)}">${["🥇", "🥈", "🥉"][k] || k + 1 + "."} ${avatar(x.id, x.nick)} ${esc(x.nick || "?")}</button><b>${Timer.fmtT(x[this.kind])} ${x[this.kind === "avg" ? "avgVer" : "bestVer"] ? "✅" : ""}</b></li>`).join("")}</ol>` : `<p class="muted" style="font-weight:700">${esc(t("boardEmpty"))}</p>`;
+      el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
     }
   };
 
@@ -5779,7 +5887,8 @@ const LESSONS = [
       if (!list.length) return;
       const profs = await Promise.all(list.map((f) => Cloud.api.get("profiles/" + f.uid).catch(() => null)));
       const el = $("frList"); if (!el) return;
-      el.innerHTML = list.map((f, k) => { const p = profs[k] || {}; return `<div class="frrow"><div><b>${esc(p.nick || f.nick)}</b><div class="muted" style="font-size:.85rem;font-weight:700">${esc(t("fmtShort").ao5)} ${p.avg ? Timer.fmtT(p.avg) + (p.avgVer ? " ✅" : "") : "–"} · ${esc(t("bestSingle"))} ${p.best ? Timer.fmtT(p.best) : "–"}${p.at ? " · " + esc(fmt(t("frLast"), { d: ago(p.at) })) : ""}</div></div><button class="btn go small" data-fc="${k}">⚔️ ${esc(t("frChal"))}</button><button class="link" data-fx="${k}">${esc(t("frRemove"))}</button></div>`; }).join("");
+      el.innerHTML = list.map((f, k) => { const p = profs[k] || {}; return `<div class="frrow"><div><button class="who" data-prof="${esc(f.uid)}">${avatar(f.uid, p.nick || f.nick)} <b>${esc(p.nick || f.nick)}</b></button><div class="muted" style="font-size:.85rem;font-weight:700">${esc(t("fmtShort").ao5)} ${p.avg ? Timer.fmtT(p.avg) + (p.avgVer ? " ✅" : "") : "–"} · ${esc(t("bestSingle"))} ${p.best ? Timer.fmtT(p.best) : "–"}${p.at ? " · " + esc(fmt(t("frLast"), { d: ago(p.at) })) : ""}</div></div><button class="btn go small" data-fc="${k}">⚔️ ${esc(t("frChal"))}</button><button class="link" data-fx="${k}">${esc(t("frRemove"))}</button></div>`; }).join("");
+      el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
       el.querySelectorAll("[data-fc]").forEach((b) => (b.onclick = () => { const f = list[+b.dataset.fc]; Chal.create({ uid: f.uid, nick: (profs[+b.dataset.fc] || f).nick }); }));
       el.querySelectorAll("[data-fx]").forEach((b) => (b.onclick = () => { list.splice(+b.dataset.fx, 1); put(FRKEY, list); this.render(); }));
     },
@@ -6053,16 +6162,18 @@ const LESSONS = [
     if (App.screen === "timer") Timer.open();
     if (App.screen === "play") Play.open();
     if (App.screen === "course") renderCourseList();
-    if (App.screen === "compete") Comp.open(); else Cloud.paint();
+    Cloud.paint(); if (App.screen === "compete") Comp.open();
   };
-  window.__ct = { Comp, Cloud, Sync, Chal, Board, Friends, roundResult, newCode, SRS, toLab, Pic, PT, PATTERNS, moveChart, Voice, tryMove, Mastery, practiseStage, cubeAtStage, Coach, get pcube() { return pcube; }, Solver, PS, TA, CubeSolver, App, C, ALGS, Scanner, classify, startLesson, startReview, onCheckScan, next, Alg, Timer, Play, Academy, Tut, Prog, Live, CamCheck, LESSONS, show, moveIcon, get S() { return S; }, get rev() { return rev; }, get lang() { return S.lang; } };
+  window.__ct = { Prof, Comp, Cloud, Sync, Chal, Board, Friends, roundResult, newCode, SRS, toLab, Pic, PT, PATTERNS, moveChart, Voice, tryMove, Mastery, practiseStage, cubeAtStage, Coach, get pcube() { return pcube; }, Solver, PS, TA, CubeSolver, App, C, ALGS, Scanner, classify, startLesson, startReview, onCheckScan, next, Alg, Timer, Play, Academy, Tut, Prog, Live, CamCheck, LESSONS, show, moveIcon, get S() { return S; }, get rev() { return rev; }, get lang() { return S.lang; } };
 
   const topH = () => document.documentElement.style.setProperty("--topH", document.querySelector(".top").offsetHeight + "px");
   addEventListener("resize", topH); setTimeout(topH, 0); setTimeout(topH, 600);
   Prog.touch(); Prog.check(true);
   show("home"); applyLang(); startHero();
   Sync.hook();   // from now on, every change to your data is also saved to your account (when signed in)
-  $("acctSetBtn").onclick = () => { $("setPop").classList.add("hidden"); Comp.tab = "friends"; show("compete"); };
+  $("acctBtn").onclick = (e) => { e.stopPropagation(); if ($("acctPop").classList.contains("hidden")) openAcct(); else closeAcct(); };
+  document.addEventListener("click", (e) => { const p = $("acctPop"); if (p && !p.contains(e.target) && !$("acctBtn").contains(e.target)) p.classList.add("hidden"); });
+  Cloud.paint();
   Cloud.init().then(() => { try { if (sessionStorage.getItem("ct_pulled")) { sessionStorage.removeItem("ct_pulled"); toast(t("acPulled")); } } catch (e) {} });
 })();
 
