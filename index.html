@@ -2394,6 +2394,7 @@ Object.assign(TXT.en, {
   acArtifact: "Google sign-in can't run inside this preview link. Use the web version of EZ Cube.",
   acDomain: "This website isn't allowed to sign in yet. (App owner: add it in Firebase → Authentication → Settings → Authorized domains.)",
   acFail: "Sign-in didn't work. Try again.",
+  acPopup: "Your browser blocked the Google sign-in window. Allow pop-ups for this site (icon at the right of the address bar), then press the button again.",
   acLoadFail: "Couldn't reach Google right now. Check your internet and reload the page.",
   acOwner: "For the app owner: paste your Firebase web config here",
   acOwnerSave: "Connect",
@@ -2500,6 +2501,7 @@ Object.assign(TXT.zh, {
   acArtifact: "这个预览链接里不能用 Google 登录。请用网页版的轻松魔方。",
   acDomain: "这个网站还不能登录。（应用主人：在 Firebase → Authentication → Settings → Authorized domains 里加上它。）",
   acFail: "登录没成功，再试一次。",
+  acPopup: "浏览器挡住了 Google 登录窗口。请允许这个网站弹出窗口（地址栏右边的图标），然后再按一次按钮。",
   acLoadFail: "现在连不上 Google。检查一下网络，然后重新打开页面。",
   acOwner: "给应用主人：把你的 Firebase 网页配置贴在这里",
   acOwnerSave: "连接",
@@ -5552,7 +5554,7 @@ const LESSONS = [
       async signIn() {
         const pr = new AU.GoogleAuthProvider(); pr.setCustomParameters({ prompt: "select_account" });
         try { await AU.signInWithPopup(auth, pr); }
-        catch (e) { if (e && /popup-blocked|operation-not-supported/.test(e.code || "")) return AU.signInWithRedirect(auth, pr); throw e; }
+        catch (e) { if (e && /operation-not-supported/.test(e.code || "")) return AU.signInWithRedirect(auth, pr); throw e; }
       },
       signOut: () => AU.signOut(auth),
       async get(p) { const s = await FS.getDoc(ref(p)); return s.exists() ? s.data() : null; },
@@ -5606,7 +5608,7 @@ const LESSONS = [
     },
     async signIn() {
       try { this.busy = true; this.paint(); await this.api.signIn(); }
-      catch (e) { this.busy = false; toast(t(/unauthorized-domain/.test((e && e.code) || "") ? "acDomain" : "acFail")); this.paint(); }
+      catch (e) { this.busy = false; const code = (e && e.code) || ""; if (/popup-closed|cancelled-popup/.test(code)) { this.busy = false; return this.paint(); } toast(t(/unauthorized-domain/.test(code) ? "acDomain" : /popup-blocked/.test(code) ? "acPopup" : "acFail")); this.paint(); }
     },
     async signOut() { try { await Sync.push(); } catch (e) {} await this.api.signOut(); },
     // best single (any solve) and best competition average go on the leaderboard
