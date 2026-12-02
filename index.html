@@ -473,6 +473,12 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
 .pscr { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; } .pscr .scr { font-size: .95rem; text-align: left; } #profCube { align-self: center; }
 .pill { background: var(--soft); border-radius: 999px; padding: 8px 14px; font-weight: 800; }
 @media (max-width: 760px) { .acctbtn .acname { display: none; } .acctbtn { padding: 5px; } .acctbtn .acin { padding: 0 8px; font-size: .9rem; } .acctpop { right: 12px; } }
+
+.fbtext { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); resize: vertical; }
+.fbitem { background: var(--soft); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.pfoot { display: flex; gap: 16px; justify-content: center; border-top: 1px solid var(--line); padding-top: 8px; } .pfoot .link { font-size: .85rem; color: var(--muted); }
+.insthow { margin: 0; padding-left: 22px; font-weight: 700; display: flex; flex-direction: column; gap: 6px; }
+.setpop { max-height: calc(100vh - 80px); overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -502,8 +508,12 @@ body.dark .coach { background: linear-gradient(135deg, #431407, #422006); border
     <div class="setrow"><span data-t="setVoice"></span><button class="switch" data-set="voice"></button></div>
     <div class="setrow"><span data-t="setVslow"></span><button class="switch" data-set="vslow"></button></div>
     <div class="setrow"><span data-t="setVoiceWho"></span><div style="display:flex;gap:6px;align-items:center;min-width:0"><select id="voiceSel" class="vsel"></select><button class="btn ghost small" id="voiceTest">▶</button></div></div>
+    <div class="setrow hidden" id="installRow"><span data-t="instRow"></span><button class="btn go small" id="installBtn">📲 <span data-t="instBtn"></span></button></div>
     <div class="setsec" data-t="secData"></div>
     <div class="setrow"><span data-t="setBackup"></span><div style="display:flex;gap:6px"><button class="btn ghost small" id="backupBtn">💾 <span data-t="backup"></span></button><button class="btn ghost small" id="restoreBtn">📂 <span data-t="restore"></span></button></div></div>
+    <div class="setsec" data-t="secHelp"></div>
+    <div class="setrow"><span data-t="fbRow"></span><button class="btn ghost small" id="fbBtn">💬 <span data-t="fbBtnTxt"></span></button></div>
+    <div class="setrow"><span data-t="privRow"></span><button class="btn ghost small" id="privBtn">🔒 <span data-t="privBtnTxt"></span></button></div>
     <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
   </div>
 </div>
@@ -2414,6 +2424,39 @@ Object.assign(TXT.en, {
   acArtifact: "Google sign-in can't run inside this preview link. Use the web version of EZ Cube.",
   acDomain: "This website isn't allowed to sign in yet. (App owner: add it in Firebase → Authentication → Settings → Authorized domains.)",
   acFail: "Sign-in didn't work. Try again.",
+  acBusy: "Online is busy right now. Try again in a little while.",
+  acAge: "You need to be 13 or older to use a Google account.",
+  nickBad: "Please choose a different nickname.",
+  reportBtn: "Report name",
+  reportSent: "Thanks! The app owner will check it.",
+  hideBtn: "Hide this person",
+  hidDone: "Hidden. You won't see them on your boards.",
+  secHelp: "Help",
+  fbRow: "Found a bug or have an idea?",
+  fbBtnTxt: "Send feedback",
+  fbTitle: "Feedback",
+  fbLead: "Tell the app owner what went wrong or what you'd like. Please don't write private things here.",
+  fbKinds: { bug: "🐞 Bug", idea: "💡 Idea", other: "💬 Other" },
+  fbPh: "What happened? What did you expect?",
+  fbSend: "Send",
+  fbShort: "Write a little more first.",
+  fbThanks: "Sent. Thank you!",
+  fbNeedSign: "Sign in first so we can stop spam. It's free and takes one click.",
+  ownTitle: "Feedback & reports",
+  ownReports: "Reported names",
+  ownView: "View",
+  ownRemove: "Remove profile",
+  ownDone: "Done",
+  privRow: "What EZ Cube saves",
+  privBtnTxt: "Privacy",
+  privTitle: "Privacy",
+  privFull: "Full privacy page",
+  privBody: [["Without an account", "Everything stays on this device only."], ["When you sign in", "Your progress and times are saved privately to your account so they follow you to other devices."], ["What others can see", "Your nickname, friend code, best times (with the scramble) and recent rounds. Never your Google name, email or photo."], ["Camera", "Camera pictures are checked on your device and are never uploaded or saved."], ["Delete", "Tap your name at the top right → Delete my online account."], ["Age", "Google accounts need you to be 13 or older. Everyone can learn without signing in."]],
+  instRow: "Put EZ Cube on your home screen",
+  instBtn: "Install app",
+  instTitle: "Install EZ Cube",
+  instIOS: ["Tap the Share button (the square with an arrow) at the bottom of Safari.", "Scroll down and tap \"Add to Home Screen\".", "Tap \"Add\". EZ Cube now has its own icon and opens like an app."],
+  instDone: "EZ Cube is installed! Look for its icon.",
   acMenuIn: "Sign in",
   acProfile: "My profile",
   acDelete: "Delete my online account",
@@ -2540,6 +2583,39 @@ Object.assign(TXT.zh, {
   acArtifact: "这个预览链接里不能用 Google 登录。请用网页版的轻松魔方。",
   acDomain: "这个网站还不能登录。（应用主人：在 Firebase → Authentication → Settings → Authorized domains 里加上它。）",
   acFail: "登录没成功，再试一次。",
+  acBusy: "网络现在很忙，请过一会儿再试。",
+  acAge: "用 Google 账号需要 13 岁或以上。",
+  nickBad: "请换一个昵称。",
+  reportBtn: "举报昵称",
+  reportSent: "谢谢！应用主人会检查。",
+  hideBtn: "隐藏这个人",
+  hidDone: "已隐藏。你不会在排行榜上看到他。",
+  secHelp: "帮助",
+  fbRow: "发现问题或有想法？",
+  fbBtnTxt: "发送意见",
+  fbTitle: "意见",
+  fbLead: "告诉应用主人哪里出了问题，或你想要什么。请不要在这里写私人信息。",
+  fbKinds: { bug: "🐞 问题", idea: "💡 想法", other: "💬 其他" },
+  fbPh: "发生了什么？你本来希望怎样？",
+  fbSend: "发送",
+  fbShort: "再多写一点吧。",
+  fbThanks: "已发送，谢谢你！",
+  fbNeedSign: "请先登录，这样可以防止垃圾信息。免费，点一下就好。",
+  ownTitle: "意见和举报",
+  ownReports: "被举报的昵称",
+  ownView: "查看",
+  ownRemove: "删除资料",
+  ownDone: "完成",
+  privRow: "轻松魔方保存什么",
+  privBtnTxt: "隐私",
+  privTitle: "隐私",
+  privFull: "完整隐私说明",
+  privBody: [["不登录", "所有东西只保存在这台设备上。"], ["登录后", "你的进度和成绩会私密地保存到你的账号，换设备也能用。"], ["别人能看到什么", "昵称、好友代码、最快成绩（和打乱）以及最近的比赛。不会显示你的 Google 名字、邮箱或头像。"], ["摄像头", "摄像头画面只在你的设备上检查，不会上传，也不会保存。"], ["删除", "点右上角你的名字 → 删除我的在线账号。"], ["年龄", "Google 账号需要 13 岁或以上。不登录也能学习所有内容。"]],
+  instRow: "把轻松魔方放到主屏幕",
+  instBtn: "安装应用",
+  instTitle: "安装轻松魔方",
+  instIOS: ["点 Safari 下面的分享按钮（方框加箭头）。", "往下拉，点“添加到主屏幕”。", "点“添加”。轻松魔方就有自己的图标，打开就像一个应用。"],
+  instDone: "轻松魔方安装好了！找找它的图标。",
   acMenuIn: "登录",
   acProfile: "我的资料",
   acDelete: "删除我的在线账号",
@@ -5605,7 +5681,8 @@ const LESSONS = [
   async function makeFirebase(cfg) {
     const B = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
     const [A, AU, FS] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
-    const app = A.initializeApp(cfg), auth = AU.getAuth(app), db = FS.getFirestore(app), ref = (p) => FS.doc(db, p);
+    const app = A.initializeApp(cfg), auth = AU.getAuth(app), ref = (p) => FS.doc(db, p);
+    let db; try { db = FS.initializeFirestore(app, { localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager() }) }); } catch (e) { db = FS.getFirestore(app); }
     return {
       onUser: (cb) => AU.onAuthStateChanged(auth, (u) => cb(u && { uid: u.uid, name: u.displayName || "" })),
       async signIn() {
@@ -5630,7 +5707,10 @@ const LESSONS = [
     try { const c = JSON.parse(m[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, "}")); return c && c.apiKey && c.projectId ? c : null; } catch (e) { return null; }
   }
   const Cloud = {
-    api: null, user: null, prof: null, why: "", busy: false,
+    api: null, user: null, prof: null, why: "", busy: false, memo: {},
+    // keeps answers for a few minutes so the free database limit lasts much longer
+    async cached(key, ms, fn) { const m = this.memo[key]; if (m && Date.now() - m.t < ms) return m.v; const v = await fn(); this.memo[key] = { v, t: Date.now() }; return v; },
+    forget(prefix) { Object.keys(this.memo).forEach((k) => { if (k.startsWith(prefix)) delete this.memo[k]; }); },
     async init() {
       if (window.__fakeFB) this.api = window.__fakeFB;     // used by the automatic tests
       else {
@@ -5650,14 +5730,16 @@ const LESSONS = [
         try {
           let p = await this.api.get("profiles/" + u.uid);
           if (!p || !p.code) {
-            const nick = ((u.name || "").trim().split(/\s+/)[0] || "Cuber").slice(0, 16);
+            let nick = ((u.name || "").trim().split(/\s+/)[0] || "Cuber").slice(0, 16); if (badName(nick)) nick = "Cuber";
             let code = "";
             for (let k = 0; k < 4 && !code; k++) { const c = randLetters(6); if (!(await this.api.get("codes/" + c))) { await this.api.set("codes/" + c, { uid: u.uid }); code = c; } }
             p = Object.assign({ nick, code, at: Date.now() }, p || {}); if (!p.code) p.code = code;
             await this.api.set("profiles/" + u.uid, p, true);
           }
+          if (badName(p.nick)) { p.nick = "Cuber"; await this.api.set("profiles/" + u.uid, { nick: "Cuber" }, true); }
           this.prof = p;
           await Sync.pull();
+          Owner.check();
           this.updateProfile(true);
         } catch (e) { Sync.state = "err"; }
       }
@@ -5678,17 +5760,18 @@ const LESSONS = [
         const all = Comp.list(), first = Math.min(...Timer.list.map((x) => x.at || Date.now()), Date.now());
         const d = { nick: this.prof.nick, code: this.prof.code, solves: Timer.list.length, at: Date.now(), since: Math.min(this.prof.since || first, first),
           recent: all.slice(-5).reverse().map((x) => ({ f: x.fmt, r: x.res || -1, v: !!x.ver, c: x.code, at: x.at })) };
-        if (b && effT(b) >= 1000) { d.best = effT(b); d.bestVer = !!b.ver; d.bestScr = String(b.scr || "").slice(0, 160); d.bestAt = b.at || Date.now(); }
+        if (b && effT(b) >= 2500) { d.best = effT(b); d.bestVer = !!b.ver; d.bestScr = String(b.scr || "").slice(0, 160); d.bestAt = b.at || Date.now(); }
         if (a) { d.avg = a.res; d.avgVer = !!a.ver; d.avgTimes = a.times.map((x) => (x.dnf ? -1 : effT(x))); d.avgCode = a.code; d.avgAt = a.at; }
-        try { await this.api.set("profiles/" + this.user.uid, d, true); Object.assign(this.prof, d); } catch (e) {}
+        try { await this.api.set("profiles/" + this.user.uid, d, true); Object.assign(this.prof, d); this.forget("board:"); this.forget("prof:" + this.user.uid); } catch (e) {}
       }, now ? 0 : 1500);
     },
     async afterRound(rec) {
       if (!this.user) return; this.updateProfile();
-      if (rec.chal) { try { await this.api.set("challenges/" + rec.code + "/results/" + this.user.uid, { nick: this.prof.nick, res: rec.res === null ? 9e9 : rec.res, best: rec.best, ver: rec.ver, times: rec.times.map((x) => (x.dnf ? -1 : effT(x))), at: Date.now() }); } catch (e) {} }
+      if (rec.chal) { this.forget("res:" + rec.code); try { await this.api.set("challenges/" + rec.code + "/results/" + this.user.uid, { nick: this.prof.nick, res: rec.res === null ? 9e9 : rec.res, best: rec.best, ver: rec.ver, times: rec.times.map((x) => (x.dnf ? -1 : effT(x))), at: Date.now() }); } catch (e) {} }
     },
     async saveNick(v) {
       v = String(v || "").replace(/[<>]/g, "").trim().slice(0, 16); if (!v || !this.user) return;
+      if (badName(v)) return toast(t("nickBad"));
       this.prof.nick = v; try { await this.api.set("profiles/" + this.user.uid, { nick: v }, true); toast("✓"); } catch (e) {} this.paint();
     },
     paint() {
@@ -5701,16 +5784,17 @@ const LESSONS = [
         return;
       }
       if (!this.user) {
-        box.innerHTML = `<div class="acctmsg" style="color:var(--ink);font-size:1rem">${esc(t("acWhy"))}</div>${GBTN(this.busy)}<div class="acctmsg"><small>🔐 ${esc(t("acPassNote"))}</small></div>`;
-        $("gIn").onclick = () => this.signIn(); return;
+        box.innerHTML = `<div class="acctmsg" style="color:var(--ink);font-size:1rem">${esc(t("acWhy"))}</div>${GBTN(this.busy)}<div class="acctmsg"><small>🔐 ${esc(t("acPassNote"))}<br>${esc(t("acAge"))} <button class="link" id="acPriv">${esc(t("privTitle"))}</button></small></div>`;
+        $("gIn").onclick = () => this.signIn(); $("acPriv").onclick = showPrivacy; return;
       }
       const p = this.prof || { nick: "…" };
       box.innerHTML = `<div class="accthi">${avatar(this.user.uid, p.nick, true)}<div><b>${esc(fmt(t("acHello"), { n: p.nick }))}</b><div class="syncst" id="syncSt">${esc(Sync.label())}</div></div></div>
-        <button class="btn go small" id="myProf">🪪 ${esc(t("acProfile"))}</button>
+        <button class="btn go small" id="myProf">🪪 ${esc(t("acProfile"))}</button>${Owner.ok ? `<button class="btn ghost small" id="ownBtn">📥 ${esc(t("ownTitle"))}</button>` : ""}
         <div class="nickrow"><label>${esc(t("acNick"))}</label><input id="nickIn" maxlength="16" value="${esc(p.nick)}" placeholder="${esc(t("acNickPh"))}"><button class="btn ghost small" id="nickSave">${esc(t("acNickSave"))}</button></div>
         <div class="acfoot"><button class="link" id="gOut">${esc(t("acSignOut"))}</button><button class="link danger" id="gDel">${esc(this.delArm ? t("acDelete2") : t("acDelete"))}</button></div>`;
       $("nickSave").onclick = () => this.saveNick($("nickIn").value); $("gOut").onclick = () => { closeAcct(); this.signOut(); };
       $("myProf").onclick = () => { closeAcct(); Prof.open(this.user.uid); };
+      if ($("ownBtn")) $("ownBtn").onclick = () => Owner.open();
       $("gDel").onclick = (e) => { e.stopPropagation(); if (!this.delArm) { this.delArm = true; this.paint(); setTimeout(() => { this.delArm = false; this.paint(); }, 6000); } else this.deleteAll(); };
     },
     // removes everything this person put online (their device keeps its own copy)
@@ -5732,7 +5816,7 @@ const LESSONS = [
     async open(uid) {
       if (!Cloud.api || !Cloud.user) return openAcct();
       popup(`<div class="profpop"><p class="muted" style="font-weight:800">${esc(t("profLoading"))}</p></div>`);
-      let p = null; try { p = await Cloud.api.get("profiles/" + uid); } catch (e) {}
+      let p = null; try { p = await Cloud.cached("prof:" + uid, 60000, () => Cloud.api.get("profiles/" + uid)); } catch (e) {}
       if (!p) { popup(`<div class="profpop"><p style="font-weight:800">${esc(t("profMissing"))}</p><div class="pbtns"><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`); $("pClose").onclick = closePop; return; }
       const me = uid === Cloud.user.uid, fr = store(FRKEY, []).some((f) => f.uid === uid);
       const tm = (v, ver) => (typeof v === "number" ? Timer.fmtT(v) + (ver ? " ✅" : "") : "–");
@@ -5747,12 +5831,14 @@ const LESSONS = [
           <div class="pcard"><span>🏁 ${esc(t("profAvg"))}</span><b>${tm(p.avg, p.avgVer)}</b>${p.avgAt ? `<div class="muted">${at(p.avgAt)}</div>` : ""}${avgTxt ? `<div class="scr" style="font-size:1rem">${esc(avgTxt)}</div>` : ""}${p.avgCode && !me ? `<button class="btn ghost small" id="pRace">⚔️ ${esc(t("profRace"))}</button>` : p.avgCode ? `<div class="muted">${esc(fmt(t("roundCode"), { c: p.avgCode }))}</div>` : ""}</div>
         </div>
         <h3 style="margin:6px 0">${esc(t("profRecent"))}</h3>${recent.length ? `<div class="sollist">${recent.map((x) => `<div><span>${at(x.at)} · ${esc((t("fmtShort") || {})[x.f] || "")} <b>${x.r > 0 ? Timer.fmtT(x.r) : "DNF"}</b> ${x.v ? "✅" : ""}</span><span class="muted">${esc(x.c || "")}</span></div>`).join("")}</div>` : `<p class="muted" style="font-weight:700">${esc(t("profNone"))}</p>`}
-        <div class="pbtns">${!me ? (fr ? `<span class="pill">✓ ${esc(t("profIsFriend"))}</span>` : `<button class="btn go" id="pAdd">➕ ${esc(t("profAdd"))}</button>`) + `<button class="btn ghost" id="pChal">⚔️ ${esc(t("frChal"))}</button>` : ""}<button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+        <div class="pbtns">${!me ? (fr ? `<span class="pill">✓ ${esc(t("profIsFriend"))}</span>` : `<button class="btn go" id="pAdd">➕ ${esc(t("profAdd"))}</button>`) + `<button class="btn ghost" id="pChal">⚔️ ${esc(t("frChal"))}</button>` : ""}<button class="btn ghost" id="pClose">${esc(t("close"))}</button></div>${!me ? `<div class="pfoot"><button class="link" id="pRep">🚩 ${esc(t("reportBtn"))}</button><button class="link" id="pHide">🙈 ${esc(t("hideBtn"))}</button></div>` : ""}</div>`);
       if (p.bestScr && $("profCube")) { const cb = new Cube3D($("profCube"), 120); cb.setState(C.applyAll(C.solved(), p.bestScr.split(/\s+/).filter(Boolean))); }
       $("pClose").onclick = closePop;
       if ($("pAdd")) $("pAdd").onclick = async () => { await Friends.add(p.code); Prof.open(uid); };
       if ($("pChal")) $("pChal").onclick = () => { closePop(); Chal.create({ uid, nick: p.nick }); };
       if ($("pRace")) $("pRace").onclick = () => { closePop(); Chal.join(p.avgCode); };
+      if ($("pRep")) $("pRep").onclick = () => { $("pRep").disabled = true; Safety.report(uid, p.nick); };
+      if ($("pHide")) $("pHide").onclick = () => { Safety.hide(uid); closePop(); if (App.screen === "compete") Comp.open(); };
     }
   };
   const closePop = () => $("ov").classList.remove("show");
@@ -5810,13 +5896,106 @@ const LESSONS = [
     }
   };
 
+
+  // ---- Safety: nickname filter, report, hide ----
+  const BLKEY = "cubeteacher.blocked";
+  const BAD = ["fuck", "shit", "bitch", "cunt", "dick", "pussy", "nigg", "fag", "slut", "whore", "rape", "nazi", "porn", "sex", "bastard", "asshole", "penis", "vagina", "babi", "bodoh", "pukimak", "puki", "lancau", "pantat", "celaka", "butoh", "bangang", "kanina", "knn", "cibai", "chibai", "操", "屌", "傻逼", "妈的", "他妈", "婊", "鸡巴", "屄", "草泥马", "贱"];
+  function badName(s) {
+    const x = String(s || "").toLowerCase().replace(/0/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/[4@]/g, "a").replace(/[5$]/g, "s").replace(/7/g, "t").replace(/[^a-z一-鿿]/g, "");
+    return BAD.some((w) => x.includes(w));
+  }
+  const rid = () => randLetters(10) + Date.now().toString(36);
+  const Safety = {
+    async report(uid, nick) {
+      if (!Cloud.user) return;
+      try { await Cloud.api.set("reports/" + rid(), { by: Cloud.user.uid, uid, nick: String(nick || "").slice(0, 16), at: Date.now() }); toast(t("reportSent")); } catch (e) { toast(t("acBusy")); }
+    },
+    hide(uid) { const l = store(BLKEY, []); if (!l.includes(uid)) l.push(uid); put(BLKEY, l); Cloud.forget(""); toast(t("hidDone")); }
+  };
+
+  // ---- Feedback (anyone signed in) and the owner's inbox ----
+  const Feedback = {
+    kind: "bug",
+    open() {
+      $("setPop").classList.add("hidden");
+      if (!Cloud.api || !Cloud.user) { popup(`<div class="profpop"><h2>💬 ${esc(t("fbTitle"))}</h2><p style="font-weight:700">${esc(t("fbNeedSign"))}</p><div class="pbtns">${Cloud.api ? GBTN(Cloud.busy, "gIn3") : ""}<button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`); $("pClose").onclick = closePop; if ($("gIn3")) $("gIn3").onclick = () => { closePop(); Cloud.signIn(); }; return; }
+      popup(`<div class="profpop"><h2>💬 ${esc(t("fbTitle"))}</h2><p class="muted" style="font-weight:700">${esc(t("fbLead"))}</p>
+        <div class="modeseg">${Object.entries(t("fbKinds")).map(([k, v]) => `<button data-fk="${k}" class="${k === this.kind ? "on" : ""}">${esc(v)}</button>`).join("")}</div>
+        <textarea id="fbText" class="fbtext" maxlength="1000" rows="5" placeholder="${esc(t("fbPh"))}"></textarea>
+        <div class="pbtns"><button class="btn go" id="fbSend">📨 ${esc(t("fbSend"))}</button><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+      $("ovBody").querySelectorAll("[data-fk]").forEach((b) => (b.onclick = () => { this.kind = b.dataset.fk; $("ovBody").querySelectorAll("[data-fk]").forEach((x) => x.classList.toggle("on", x === b)); }));
+      $("pClose").onclick = closePop;
+      $("fbSend").onclick = async () => {
+        const text = $("fbText").value.trim().slice(0, 1000); if (text.length < 3) return toast(t("fbShort"));
+        $("fbSend").disabled = true;
+        try { await Cloud.api.set("feedback/" + rid(), { by: Cloud.user.uid, nick: Cloud.prof ? Cloud.prof.nick : "", kind: this.kind, text, page: App.screen, ua: navigator.userAgent.slice(0, 120), at: Date.now() }); closePop(); toast(t("fbThanks")); }
+        catch (e) { $("fbSend").disabled = false; toast(t("acBusy")); }
+      };
+    }
+  };
+  const Owner = {
+    ok: false,
+    async check() { this.ok = false; if (!Cloud.user) return; try { await Cloud.api.list("feedback", { order: "at", dir: "desc", limit: 1 }); this.ok = true; } catch (e) {} Cloud.paint(); },
+    async open() {
+      closeAcct(); popup(`<div class="profpop"><p class="muted">${esc(t("profLoading"))}</p></div>`);
+      let fb = [], rp = []; try { fb = await Cloud.api.list("feedback", { order: "at", dir: "desc", limit: 40 }); rp = await Cloud.api.list("reports", { order: "at", dir: "desc", limit: 40 }); } catch (e) {}
+      const d = (v) => new Date(v).toLocaleString();
+      popup(`<div class="profpop"><h2>📥 ${esc(t("ownTitle"))}</h2>
+        <h3>🚩 ${esc(t("ownReports"))} (${rp.length})</h3>${rp.map((x) => `<div class="frrow"><div><b>${esc(x.nick || "?")}</b><div class="muted" style="font-size:.85rem">${d(x.at)}</div></div><button class="btn ghost small" data-rv="${esc(x.uid)}">${esc(t("ownView"))}</button><button class="btn ghost small" data-rx="${esc(x.uid)}" data-rid="${esc(x.id)}">${esc(t("ownRemove"))}</button><button class="link" data-rd="${esc(x.id)}">${esc(t("ownDone"))}</button></div>`).join("") || `<p class="muted">–</p>`}
+        <h3>💬 ${esc(t("fbTitle"))} (${fb.length})</h3>${fb.map((x) => `<div class="fbitem"><div class="muted" style="font-size:.85rem;font-weight:800">${esc((t("fbKinds") || {})[x.kind] || "")} · ${esc(x.nick || "?")} · ${d(x.at)} · ${esc(x.page || "")}</div><div>${esc(x.text || "")}</div><button class="link" data-fd="${esc(x.id)}">${esc(t("ownDone"))}</button></div>`).join("") || `<p class="muted">–</p>`}
+        <div class="pbtns"><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+      const B = $("ovBody");
+      $("pClose").onclick = closePop;
+      B.querySelectorAll("[data-rv]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.rv)));
+      B.querySelectorAll("[data-rx]").forEach((b) => (b.onclick = async () => { try { await Cloud.api.del("profiles/" + b.dataset.rx); await Cloud.api.del("reports/" + b.dataset.rid); toast("✓"); } catch (e) { toast(t("acBusy")); } Cloud.forget(""); this.open(); }));
+      B.querySelectorAll("[data-rd]").forEach((b) => (b.onclick = async () => { await Cloud.api.del("reports/" + b.dataset.rd).catch(() => {}); this.open(); }));
+      B.querySelectorAll("[data-fd]").forEach((b) => (b.onclick = async () => { await Cloud.api.del("feedback/" + b.dataset.fd).catch(() => {}); this.open(); }));
+    }
+  };
+
+  // ---- Privacy notice ----
+  function showPrivacy() {
+    $("setPop").classList.add("hidden"); closeAcct();
+    popup(`<div class="profpop"><h2>🔒 ${esc(t("privTitle"))}</h2>${t("privBody").map(([h, p]) => `<div><b>${esc(h)}</b><div>${esc(p)}</div></div>`).join("")}
+      <div class="pbtns"><a class="btn ghost small" href="${ONLINE_URL}privacy.html" target="_blank" rel="noopener">${esc(t("privFull"))}</a><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+    $("pClose").onclick = closePop;
+  }
+
+  // ---- Install as an app (its own icon, opens offline) ----
+  const Install = {
+    ev: null,
+    ios: /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream,
+    standalone: () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true,
+    init() {
+      if (!/github\.io$/.test(location.hostname) && !window.__testPWA) return this.paint();
+      try {
+        const add = (tag, attrs) => { const e = document.createElement(tag); Object.assign(e, attrs); document.head.appendChild(e); };
+        add("link", { rel: "manifest", href: "manifest.webmanifest" }); add("link", { rel: "apple-touch-icon", href: "icon-192.png" });
+        add("meta", { name: "theme-color", content: "#1b1d3a" });
+        if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+      } catch (e) {}
+      addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); this.ev = e; this.paint(); });
+      addEventListener("appinstalled", () => { this.ev = null; toast(t("instDone")); this.paint(); });
+      this.paint();
+    },
+    can() { return !this.standalone() && (!!this.ev || (this.ios && /github\.io$/.test(location.hostname))); },
+    paint() { const r = $("installRow"); if (r) r.classList.toggle("hidden", !this.can()); const h = $("installChip"); if (h) h.classList.toggle("hidden", !this.can()); },
+    async go() {
+      $("setPop").classList.add("hidden");
+      if (this.ev) { this.ev.prompt(); try { await this.ev.userChoice; } catch (e) {} this.ev = null; return this.paint(); }
+      popup(`<div class="profpop"><h2>📲 ${esc(t("instTitle"))}</h2><ol class="insthow">${t("instIOS").map((x) => `<li>${esc(x)}</li>`).join("")}</ol><div class="pbtns"><button class="btn ghost" id="pClose">${esc(t("close"))}</button></div></div>`);
+      $("pClose").onclick = closePop;
+    }
+  };
+
   // ---- Challenges: same scrambles from a code ----
   const Chal = {
     async render() {
       const box = $("chalBox"); if (!box) return;
       const mine = store(CHKEY, []), rounds = Comp.list();
       let inbox = [];
-      if (Cloud.user) { try { inbox = await Cloud.api.list("inbox/" + Cloud.user.uid + "/items", { order: "at", dir: "desc", limit: 10 }); } catch (e) {} }
+      if (Cloud.user) { try { inbox = await Cloud.cached("inbox", 60000, () => Cloud.api.list("inbox/" + Cloud.user.uid + "/items", { order: "at", dir: "desc", limit: 10 })); } catch (e) {} }
+      const hid = new Set(store(BLKEY, [])); inbox = inbox.filter((x) => !hid.has(x.from));
       if (App.screen !== "compete" || Comp.tab !== "chal") return;
       box.innerHTML = `${inbox.map((x) => `<div class="panel inbox"><b>${esc(fmt(t("chalFrom"), { n: x.nick || "?" }))}</b><span class="bigcode small">${esc(x.code || "")}</span><button class="btn go small" data-acc="${esc(x.id)}" data-code="${esc(x.code || "")}">${esc(t("chalAccept"))}</button><button class="link" data-dis="${esc(x.id)}">${esc(t("chalDismiss"))}</button></div>`).join("")}
         <div class="chalgrid"><div class="panel"><h3>⚔️ ${esc(t("chalNew"))}</h3><div class="muted" style="font-weight:700">${esc(t("chalNewInfo"))}</div>
@@ -5829,8 +6008,8 @@ const LESSONS = [
       $("chalJoin").onclick = () => this.join($("chalCode").value);
       $("chalCode").onkeydown = (e) => { if (e.key === "Enter") this.join($("chalCode").value); };
       box.querySelectorAll("[data-res]").forEach((b) => (b.onclick = () => this.results(b.dataset.res)));
-      box.querySelectorAll("[data-acc]").forEach((b) => (b.onclick = () => { Cloud.api.del("inbox/" + Cloud.user.uid + "/items/" + b.dataset.acc).catch(() => {}); this.join(b.dataset.code); }));
-      box.querySelectorAll("[data-dis]").forEach((b) => (b.onclick = () => Cloud.api.del("inbox/" + Cloud.user.uid + "/items/" + b.dataset.dis).catch(() => {}).then(() => this.render())));
+      box.querySelectorAll("[data-acc]").forEach((b) => (b.onclick = () => { Cloud.forget("inbox"); Cloud.api.del("inbox/" + Cloud.user.uid + "/items/" + b.dataset.acc).catch(() => {}); this.join(b.dataset.code); }));
+      box.querySelectorAll("[data-dis]").forEach((b) => (b.onclick = () => (Cloud.forget("inbox"), Cloud.api.del("inbox/" + Cloud.user.uid + "/items/" + b.dataset.dis).catch(() => {}).then(() => this.render()))));
     },
     async create(friend) {
       const code = newCode(Comp.fmt);
@@ -5847,7 +6026,8 @@ const LESSONS = [
       const el = $("res_" + code); if (!el) return; el.classList.toggle("hidden"); if (el.classList.contains("hidden")) return;
       if (!Cloud.user) { el.innerHTML = `<p class="muted" style="font-weight:700">${esc(t("chalOffline"))}</p>`; return; }
       el.textContent = "…";
-      let rows = []; try { rows = await Cloud.api.list("challenges/" + code + "/results", { order: "res", limit: 50 }); } catch (e) {}
+      let rows = []; try { rows = await Cloud.cached("res:" + code, 60000, () => Cloud.api.list("challenges/" + code + "/results", { order: "res", limit: 50 })); } catch (e) {}
+      const hid = new Set(store(BLKEY, [])); rows = rows.filter((x) => !hid.has(x.id));
       el.innerHTML = rows.length ? `<ol class="board">${rows.map((x) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><button class="who" data-prof="${esc(x.id)}">${avatar(x.id, x.nick)} ${esc(x.nick || "?")}${x.id === Cloud.user.uid ? " (" + esc(t("chalYou")) + ")" : ""}</button><b>${x.res >= 9e9 ? "DNF" : Timer.fmtT(x.res)} ${x.ver ? "✅" : ""}</b></li>`).join("")}</ol>${rows.length < 2 ? `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>` : ""}` : `<p class="muted" style="font-weight:700">${esc(t("chalWaiting"))}</p>`;
       el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
     }
@@ -5864,11 +6044,12 @@ const LESSONS = [
       box.querySelectorAll("[data-bk]").forEach((b) => (b.onclick = () => { this.kind = b.dataset.bk; this.render(); }));
       box.querySelectorAll("[data-bw]").forEach((b) => (b.onclick = () => { this.who = b.dataset.bw; this.render(); }));
       $("bVer").onclick = () => { this.ver = !this.ver; this.render(); };
-      let rows = []; try { rows = await Cloud.api.list("profiles", { order: this.kind, limit: 100 }); } catch (e) {}
+      let rows = [], busy = false; try { rows = await Cloud.cached("board:" + this.kind, 180000, () => Cloud.api.list("profiles", { order: this.kind, limit: 60 })); } catch (e) { busy = true; }
+      const hid = new Set(store(BLKEY, []));
       const fr = new Set(store(FRKEY, []).map((f) => f.uid).concat([Cloud.user.uid]));
-      rows = rows.filter((x) => typeof x[this.kind] === "number" && (this.who === "all" || fr.has(x.id)) && (!this.ver || x[this.kind === "avg" ? "avgVer" : "bestVer"]));
+      rows = rows.filter((x) => typeof x[this.kind] === "number" && !hid.has(x.id) && (this.who === "all" || fr.has(x.id)) && (!this.ver || x[this.kind === "avg" ? "avgVer" : "bestVer"]));
       const el = $("boardList"); if (!el) return;
-      el.innerHTML = rows.length ? `<ol class="board">${rows.slice(0, 50).map((x, k) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><button class="who" data-prof="${esc(x.id)}">${["🥇", "🥈", "🥉"][k] || k + 1 + "."} ${avatar(x.id, x.nick)} ${esc(x.nick || "?")}</button><b>${Timer.fmtT(x[this.kind])} ${x[this.kind === "avg" ? "avgVer" : "bestVer"] ? "✅" : ""}</b></li>`).join("")}</ol>` : `<p class="muted" style="font-weight:700">${esc(t("boardEmpty"))}</p>`;
+      el.innerHTML = rows.length ? `<ol class="board">${rows.slice(0, 50).map((x, k) => `<li class="${x.id === Cloud.user.uid ? "me" : ""}"><button class="who" data-prof="${esc(x.id)}">${["🥇", "🥈", "🥉"][k] || k + 1 + "."} ${avatar(x.id, x.nick)} ${esc(x.nick || "?")}</button><b>${Timer.fmtT(x[this.kind])} ${x[this.kind === "avg" ? "avgVer" : "bestVer"] ? "✅" : ""}</b></li>`).join("")}</ol>` : `<p class="muted" style="font-weight:700">${esc(t(busy ? "acBusy" : "boardEmpty"))}</p>`;
       el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
     }
   };
@@ -5885,7 +6066,7 @@ const LESSONS = [
       $("frAddB").onclick = () => this.add($("frIn").value);
       $("frIn").onkeydown = (e) => { if (e.key === "Enter") this.add($("frIn").value); };
       if (!list.length) return;
-      const profs = await Promise.all(list.map((f) => Cloud.api.get("profiles/" + f.uid).catch(() => null)));
+      const profs = await Promise.all(list.map((f) => Cloud.cached("prof:" + f.uid, 120000, () => Cloud.api.get("profiles/" + f.uid)).catch(() => null)));
       const el = $("frList"); if (!el) return;
       el.innerHTML = list.map((f, k) => { const p = profs[k] || {}; return `<div class="frrow"><div><button class="who" data-prof="${esc(f.uid)}">${avatar(f.uid, p.nick || f.nick)} <b>${esc(p.nick || f.nick)}</b></button><div class="muted" style="font-size:.85rem;font-weight:700">${esc(t("fmtShort").ao5)} ${p.avg ? Timer.fmtT(p.avg) + (p.avgVer ? " ✅" : "") : "–"} · ${esc(t("bestSingle"))} ${p.best ? Timer.fmtT(p.best) : "–"}${p.at ? " · " + esc(fmt(t("frLast"), { d: ago(p.at) })) : ""}</div></div><button class="btn go small" data-fc="${k}">⚔️ ${esc(t("frChal"))}</button><button class="link" data-fx="${k}">${esc(t("frRemove"))}</button></div>`; }).join("");
       el.querySelectorAll("[data-prof]").forEach((b) => (b.onclick = () => Prof.open(b.dataset.prof)));
@@ -6164,7 +6345,7 @@ const LESSONS = [
     if (App.screen === "course") renderCourseList();
     Cloud.paint(); if (App.screen === "compete") Comp.open();
   };
-  window.__ct = { Prof, Comp, Cloud, Sync, Chal, Board, Friends, roundResult, newCode, SRS, toLab, Pic, PT, PATTERNS, moveChart, Voice, tryMove, Mastery, practiseStage, cubeAtStage, Coach, get pcube() { return pcube; }, Solver, PS, TA, CubeSolver, App, C, ALGS, Scanner, classify, startLesson, startReview, onCheckScan, next, Alg, Timer, Play, Academy, Tut, Prog, Live, CamCheck, LESSONS, show, moveIcon, get S() { return S; }, get rev() { return rev; }, get lang() { return S.lang; } };
+  window.__ct = { Install, Owner, Feedback, Safety, badName, Prof, Comp, Cloud, Sync, Chal, Board, Friends, roundResult, newCode, SRS, toLab, Pic, PT, PATTERNS, moveChart, Voice, tryMove, Mastery, practiseStage, cubeAtStage, Coach, get pcube() { return pcube; }, Solver, PS, TA, CubeSolver, App, C, ALGS, Scanner, classify, startLesson, startReview, onCheckScan, next, Alg, Timer, Play, Academy, Tut, Prog, Live, CamCheck, LESSONS, show, moveIcon, get S() { return S; }, get rev() { return rev; }, get lang() { return S.lang; } };
 
   const topH = () => document.documentElement.style.setProperty("--topH", document.querySelector(".top").offsetHeight + "px");
   addEventListener("resize", topH); setTimeout(topH, 0); setTimeout(topH, 600);
@@ -6174,6 +6355,8 @@ const LESSONS = [
   $("acctBtn").onclick = (e) => { e.stopPropagation(); if ($("acctPop").classList.contains("hidden")) openAcct(); else closeAcct(); };
   document.addEventListener("click", (e) => { const p = $("acctPop"); if (p && !p.contains(e.target) && !$("acctBtn").contains(e.target)) p.classList.add("hidden"); });
   Cloud.paint();
+  $("fbBtn").onclick = () => Feedback.open(); $("privBtn").onclick = showPrivacy; $("installBtn").onclick = () => Install.go();
+  Install.init();
   Cloud.init().then(() => { try { if (sessionStorage.getItem("ct_pulled")) { sessionStorage.removeItem("ct_pulled"); toast(t("acPulled")); } } catch (e) {} });
 })();
 
